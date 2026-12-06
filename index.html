@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim Pendulum and SHM Lab</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+svg{display:block;margin:10px auto;max-width:100%}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim Pendulum and SHM Lab</h1>
+  <p>النابض والبندول والحركة التوافقية البسيطة، وحساب g من قياسات المعمل</p>
+</header>
+<main>
+<section>
+  <h2>1) البندول البسيط</h2>
+  <div class="grid">
+    <div><label for="L">طول الخيط L (m)</label><input id="L" value="1"></div>
+    <div><label for="g">عجلة الجاذبية g (m/s²)</label><input id="g" value="9.81"></div>
+    <div><label for="Tm">الزمن الدوري المقاس T (s)</label><input id="Tm" value="2.01"></div>
+  </div>
+  <p class="hint">الزمن الدوري T = 2π√(L/g). لو عندك T مقاس، الأداة تحسب g وتقارنه بـ 9.81.</p>
+  <p style="margin-top:12px"><button onclick="runPendulum()">احسب البندول</button></p>
+  <div id="pout"></div>
+</section>
+
+<section>
+  <h2>2) كتلة على نابض</h2>
+  <div class="grid">
+    <div><label for="m">الكتلة m (kg)</label><input id="m" value="0.5"></div>
+    <div><label for="k">ثابت النابض k (N/m)</label><input id="k" value="20"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runSpring()">احسب النابض</button></p>
+  <div id="kout"></div>
+</section>
+
+<section>
+  <h2>3) الحركة التوافقية البسيطة</h2>
+  <div class="grid">
+    <div><label for="A">السعة A (m)</label><input id="A" value="0.1"></div>
+    <div><label for="T">الزمن الدوري T (s)</label><input id="T" value="1.26"></div>
+    <div><label for="t">الزمن t (s)</label><input id="t" value="0.2"></div>
+    <div><label for="mm">الكتلة (kg)</label><input id="mm" value="0.5"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runShm()">احسب الحالة</button></p>
+  <div id="sout"></div>
+</section>
+<footer>أداة طالب غير رسمية، من إعداد Amer Karim</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function n(v){return Number(v).toFixed(4).replace(/\.?0+$/,'')}
+function runPendulum(){
+  var box=$('pout');
+  try{
+    var L=Number($('L').value),g=Number($('g').value),Tm=Number($('Tm').value);
+    var T=ShmCore.pendulumPeriod(L,g);
+    var gLab=ShmCore.gFromPeriod(L,Tm);
+    var err=Math.abs(gLab-g)/g*100;
+    box.innerHTML='<table>'
+      +'<tr><th>الزمن الدوري النظري T</th><td class="num">'+n(T)+' s</td></tr>'
+      +'<tr><th>التردد f</th><td class="num">'+n(ShmCore.frequency(T))+' Hz</td></tr>'
+      +'<tr><th>g المحسوبة من T المقاسة</th><td class="num">'+n(gLab)+' m/s²</td></tr>'
+      +'<tr><th>الفرق عن g المعروفة</th><td class="num">'+n(err)+' %</td></tr>'
+      +'</table><p class="hint">g = 4π²L / T². لو الفرق كبير، راجع القياس أو قلّل زاوية الإزاحة (المعادلة دقيقة للزوايا الصغيرة).</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runSpring(){
+  var box=$('kout');
+  try{
+    var m=Number($('m').value),k=Number($('k').value);
+    var T=ShmCore.springPeriod(m,k);
+    box.innerHTML='<table>'
+      +'<tr><th>الزمن الدوري T</th><td class="num">'+n(T)+' s</td></tr>'
+      +'<tr><th>التردد f</th><td class="num">'+n(ShmCore.frequency(T))+' Hz</td></tr>'
+      +'<tr><th>التردد الزاوي ω</th><td class="num">'+n(ShmCore.omega(T))+' rad/s</td></tr>'
+      +'</table><p class="hint">T = 2π√(m/k)</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function curve(A,T,m){
+  var W=760,H=220,mid=H/2,amp=70;
+  var w=ShmCore.omega(T);
+  var pts=[],N=240;
+  for(var i=0;i<=N;i++){var t=2*T*i/N;var x=A*Math.cos(w*t);pts.push((40+(W-80)*i/N).toFixed(1)+','+(mid-amp*x/A).toFixed(1))}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="displacement against time">';
+  s+='<line x1="40" y1="'+mid+'" x2="'+(W-40)+'" y2="'+mid+'" stroke="#9fb3c4"/>';
+  s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#0b6f9c" stroke-width="2"/>';
+  s+='<text x="'+(W-40)+'" y="'+(mid+16)+'" font-size="12" fill="#5b7085" text-anchor="end">t</text>';
+  s+='<text x="44" y="'+(mid-amp-6)+'" font-size="12" fill="#5b7085">x</text>';
+  return s+'</svg>';
+}
+function runShm(){
+  var box=$('sout');
+  try{
+    var A=Number($('A').value),T=Number($('T').value),t=Number($('t').value),m=Number($('mm').value);
+    var w=ShmCore.omega(T);
+    var s=ShmCore.state(A,w,t,0,m);
+    box.innerHTML='<table>'
+      +'<tr><th>الإزاحة x</th><td class="num">'+n(s.x)+' m</td></tr>'
+      +'<tr><th>السرعة v</th><td class="num">'+n(s.v)+' m/s</td></tr>'
+      +'<tr><th>العجلة a</th><td class="num">'+n(s.a)+' m/s²</td></tr>'
+      +'<tr><th>أقصى سرعة Aω</th><td class="num">'+n(s.vMax)+' m/s</td></tr>'
+      +'<tr><th>أقصى عجلة Aω²</th><td class="num">'+n(s.aMax)+' m/s²</td></tr>'
+      +'<tr><th>طاقة حركة</th><td class="num">'+n(s.ke)+' J</td></tr>'
+      +'<tr><th>طاقة وضع</th><td class="num">'+n(s.pe)+' J</td></tr>'
+      +'<tr><th>الطاقة الكلية</th><td class="num">'+n(s.total)+' J</td></tr>'
+      +'</table>'+curve(A,T,m)
+      +'<p class="hint">x = A cos(ωt)، و a = −ω²x. الطاقة الكلية ثابتة وتساوي ½mA²ω² = '+n(s.expectedTotal)+' J.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+runPendulum();runSpring();runShm();
+</script>
+</html>
