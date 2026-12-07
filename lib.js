@@ -15,7 +15,7 @@
   }
 
   function pendulumPeriod(L, g) {
-    L = pos(L, 'L'); g = g === undefined ? 9.81 : pos(g, 'g');
+    L = pos(L, 'L'); g = g === undefined ? 9.8 : pos(g, 'g');
     return 2 * PI * Math.sqrt(L / g);
   }
 
@@ -28,7 +28,7 @@
   }
 
   function pendulumLength(T, g) {
-    T = pos(T, 'T'); g = g === undefined ? 9.81 : pos(g, 'g');
+    T = pos(T, 'T'); g = g === undefined ? 9.8 : pos(g, 'g');
     return g * T * T / (4 * PI * PI);
   }
 
