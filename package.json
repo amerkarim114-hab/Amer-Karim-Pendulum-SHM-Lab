@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-pendulum-shm-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pendulum, spring and simple harmonic motion for Thanawiya physics, by Amer Karim",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
